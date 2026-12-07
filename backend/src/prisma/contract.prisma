@@ -1,0 +1,79 @@
+// use prisma-8
+
+model User {
+  id             Int                @id @default(autoincrement())
+  email          String             @unique
+  username       String             @unique
+  name           String?
+  passwordHash   String
+
+  roomsCreated   GameRoom[]         @relation("RoomCreator")
+  memberships    RoomMember[]
+  progressUpdates PuzzleProgress[]  @relation("ProgressUpdatedBy")
+
+  createdAt      DateTime           @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+model Puzzle {
+  id           Int        @id @default(autoincrement())
+  title        String
+  level        Int        @unique
+  imageUrl     String
+  totalPieces  Int
+  difficulty   String     @default("EASY")
+  isActive     Boolean    @default(true)
+
+  rooms        GameRoom[]
+
+  createdAt    DateTime   @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model GameRoom {
+  id           Int          @id @default(autoincrement())
+  roomCode     String       @unique @onCreate(nanoid(8))
+  status       String       @default("WAITING")
+
+  puzzleId     Int
+  createdById  Int
+
+  puzzle       Puzzle       @relation(fields: [puzzleId], references: [id])
+  creator      User         @relation("RoomCreator", fields: [createdById], references: [id])
+
+  members      RoomMember[]
+  progress     PuzzleProgress[]
+
+  createdAt    DateTime     @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model RoomMember {
+  id           Int       @id @default(autoincrement())
+  roomId       Int
+  userId       Int
+
+  room         GameRoom  @relation(fields: [roomId], references: [id])
+  user         User      @relation(fields: [userId], references: [id])
+
+  joinedAt     DateTime  @default(now()) @onCreate(now())
+
+  @@unique([roomId, userId])
+}
+
+model PuzzleProgress {
+  id            Int       @id @default(autoincrement())
+  roomId        Int
+  pieceId       Int
+  positionX     Float     @default(0)
+  positionY     Float     @default(0)
+  isPlaced      Boolean   @default(false)
+  updatedById   Int?
+
+  room          GameRoom  @relation(fields: [roomId], references: [id])
+  updatedBy     User?     @relation("ProgressUpdatedBy", fields: [updatedById], references: [id])
+
+  updatedAt     temporal.UpdatedAt
+
+  @@unique([roomId, pieceId])
+}

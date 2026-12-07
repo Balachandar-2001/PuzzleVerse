@@ -1,0 +1,22 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+html,
+body,
+#root {
+    min-height: 100%;
+    margin: 0;
+    background: #0b1020;
+}
